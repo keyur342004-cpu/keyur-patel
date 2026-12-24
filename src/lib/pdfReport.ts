@@ -9,7 +9,6 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
   const margin = 16;
   let y = 18;
 
-  // Obsidian header banner
   doc.setFillColor(8, 8, 8);
   doc.rect(0, 0, pageWidth, 42, 'F');
   doc.setFillColor(32, 201, 151);
@@ -32,7 +31,6 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
 
   y = 54;
 
-  // Key metrics summary
   const completedDays = getCompletedDaysCount(state);
   const completionRate = Math.round((completedDays / 75) * 100);
   const allDays = Object.values(state.days);
@@ -86,7 +84,6 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
 
   y += 48;
 
-  // Body measurements table
   doc.setTextColor(18, 18, 22);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -97,11 +94,11 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
     const first = sortedMeasurements[0];
     const last = sortedMeasurements[sortedMeasurements.length - 1];
     const rows: [string, string, string, string][] = [
-      ['Weight (kg)', first.weightKg.toFixed(1), last.weightKg.toFixed(1), `${(last.weightKg - first.weightKg >= 0 ? '+' : '')}${(last.weightKg - first.weightKg).toFixed(1)}`],
-      ['Chest (cm)', first.chestCm?.toFixed(1) ?? '-', last.chestCm?.toFixed(1) ?? '-', first.chestCm && last.chestCm ? `${(last.chestCm - first.chestCm >= 0 ? '+' : '')}${(last.chestCm - first.chestCm).toFixed(1)}` : '-'],
-      ['Waist (cm)', first.waistCm?.toFixed(1) ?? '-', last.waistCm?.toFixed(1) ?? '-', first.waistCm && last.waistCm ? `${(last.waistCm - first.waistCm >= 0 ? '+' : '')}${(last.waistCm - first.waistCm).toFixed(1)}` : '-'],
-      ['Arms (cm)', first.armsCm?.toFixed(1) ?? '-', last.armsCm?.toFixed(1) ?? '-', first.armsCm && last.armsCm ? `${(last.armsCm - first.armsCm >= 0 ? '+' : '')}${(last.armsCm - first.armsCm).toFixed(1)}` : '-'],
-      ['Thighs (cm)', first.thighsCm?.toFixed(1) ?? '-', last.thighsCm?.toFixed(1) ?? '-', first.thighsCm && last.thighsCm ? `${(last.thighsCm - first.thighsCm >= 0 ? '+' : '')}${(last.thighsCm - first.thighsCm).toFixed(1)}` : '-'],
+      ['Weight (kg)', first.weightKg.toFixed(1), last.weightKg.toFixed(1), `${last.weightKg - first.weightKg >= 0 ? '+' : ''}${(last.weightKg - first.weightKg).toFixed(1)}`],
+      ['Chest (cm)', first.chestCm?.toFixed(1) ?? '-', last.chestCm?.toFixed(1) ?? '-', first.chestCm && last.chestCm ? `${last.chestCm - first.chestCm >= 0 ? '+' : ''}${(last.chestCm - first.chestCm).toFixed(1)}` : '-'],
+      ['Waist (cm)', first.waistCm?.toFixed(1) ?? '-', last.waistCm?.toFixed(1) ?? '-', first.waistCm && last.waistCm ? `${last.waistCm - first.waistCm >= 0 ? '+' : ''}${(last.waistCm - first.waistCm).toFixed(1)}` : '-'],
+      ['Arms (cm)', first.armsCm?.toFixed(1) ?? '-', last.armsCm?.toFixed(1) ?? '-', first.armsCm && last.armsCm ? `${last.armsCm - first.armsCm >= 0 ? '+' : ''}${(last.armsCm - first.armsCm).toFixed(1)}` : '-'],
+      ['Thighs (cm)', first.thighsCm?.toFixed(1) ?? '-', last.thighsCm?.toFixed(1) ?? '-', first.thighsCm && last.thighsCm ? `${last.thighsCm - first.thighsCm >= 0 ? '+' : ''}${(last.thighsCm - first.thighsCm).toFixed(1)}` : '-'],
     ];
     doc.setFontSize(9);
     doc.setFillColor(235, 238, 242);
@@ -135,7 +132,6 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
 
   y += 10;
 
-  // Strength & Running Progression
   doc.setTextColor(18, 18, 22);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -171,21 +167,14 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
   );
   y += 14;
 
-  // Achievements & Lessons Learned
   doc.setTextColor(18, 18, 22);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.text('Personal Achievements & Lessons Learned', margin, y);
   y += 6;
 
-  const achievements = allDays
-    .filter((d) => d.journal?.achievement)
-    .sort((a, b) => a.dayNumber - b.dayNumber)
-    .slice(-4);
-  const lessons = allDays
-    .filter((d) => d.journal?.learned)
-    .sort((a, b) => a.dayNumber - b.dayNumber)
-    .slice(-4);
+  const achievements = allDays.filter((d) => d.journal?.achievement).sort((a, b) => a.dayNumber - b.dayNumber).slice(-4);
+  const lessons = allDays.filter((d) => d.journal?.learned).sort((a, b) => a.dayNumber - b.dayNumber).slice(-4);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -211,15 +200,10 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
     });
   }
 
-  // Before and after photos on page 2 if available
-  const photoDays = Object.values(state.days)
-    .filter((d) => d.progressPhotoId)
-    .sort((a, b) => a.dayNumber - b.dayNumber);
+  const photoDays = Object.values(state.days).filter((d) => d.progressPhotoId).sort((a, b) => a.dayNumber - b.dayNumber);
   const bodyPhotos = sortedMeasurements.filter((m) => m.photoId);
-
   const firstPhotoId = bodyPhotos[0]?.photoId ?? photoDays[0]?.progressPhotoId;
-  const lastPhotoId =
-    bodyPhotos[bodyPhotos.length - 1]?.photoId ?? photoDays[photoDays.length - 1]?.progressPhotoId;
+  const lastPhotoId = bodyPhotos[bodyPhotos.length - 1]?.photoId ?? photoDays[photoDays.length - 1]?.progressPhotoId;
 
   if (firstPhotoId) {
     const beforeData = await getPhoto(firstPhotoId);
@@ -232,7 +216,6 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
       doc.text('Before & After Visual Progress', margin, 15);
-
       const imgW = (pageWidth - margin * 2 - 8) / 2;
       try {
         doc.addImage(beforeData, 'JPEG', margin, 36, imgW, imgW * 1.25);
@@ -240,28 +223,25 @@ export async function generateTransformationPdf(state: ChallengeState): Promise<
         doc.setFontSize(10);
         doc.text('Starting Check-In', margin, 36 + imgW * 1.25 + 6);
       } catch {
-        // Skip invalid image safely
+        // Ignore invalid image
       }
       if (afterData) {
         try {
           doc.addImage(afterData, 'JPEG', margin + imgW + 8, 36, imgW, imgW * 1.25);
           doc.text('Latest Check-In', margin + imgW + 8, 36 + imgW * 1.25 + 6);
         } catch {
-          // Skip invalid image safely
+          // Ignore invalid image
         }
       }
     }
   }
 
-  // Footer
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(130, 136, 148);
-    doc.text(`75 HARD – Transformation Tracker  ·  Page ${i} of ${pageCount}`, pageWidth / 2, 288, {
-      align: 'center',
-    });
+    doc.text(`75 HARD – Transformation Tracker  ·  Page ${i} of ${pageCount}`, pageWidth / 2, 288, { align: 'center' });
   }
 
   doc.save(`75-HARD-Transformation-Report-Day-${state.currentDay}.pdf`);

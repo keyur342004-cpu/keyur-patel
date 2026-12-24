@@ -53,9 +53,7 @@ export const DailyTasksScreen: React.FC<DailyTasksScreenProps> = (props) => {
     <div className="animate-fade-in space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F5F7]">
-            Daily Execution
-          </h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F5F7]">Daily Execution</h1>
           <p className="mt-1 text-sm text-[#9EA3AE]">
             Tasks, nutrition, mental development, and recovery for Day {props.state.currentDay}.
           </p>
@@ -68,9 +66,7 @@ export const DailyTasksScreen: React.FC<DailyTasksScreenProps> = (props) => {
               type="button"
               onClick={() => props.onChangeSubTab(t.id)}
               className={`min-h-[40px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                props.subTab === t.id
-                  ? 'bg-[#20C997] text-[#05140F]'
-                  : 'text-[#9EA3AE] hover:text-white'
+                props.subTab === t.id ? 'bg-[#20C997] text-[#05140F]' : 'text-[#9EA3AE] hover:text-white'
               }`}
             >
               {t.label}

@@ -20,20 +20,16 @@ export const MindSection: React.FC<MindSectionProps> = ({
   onNotify,
 }) => {
   const currentLog = state.days[state.currentDay];
-
-  // Reading form state
   const [bookName, setBookName] = useState(state.activeBook || '');
   const [pagesRead, setPagesRead] = useState('10');
   const [readNotes, setReadNotes] = useState('');
   const [keyLesson, setKeyLesson] = useState('');
 
-  // Focus timer state
   const [presetMinutes, setPresetMinutes] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [focusLabel, setFocusLabel] = useState('Deep work block');
 
-  // Journal state
   const [achievement, setAchievement] = useState(currentLog?.journal?.achievement ?? '');
   const [mistake, setMistake] = useState(currentLog?.journal?.mistake ?? '');
   const [learned, setLearned] = useState(currentLog?.journal?.learned ?? '');
@@ -68,7 +64,6 @@ export const MindSection: React.FC<MindSectionProps> = ({
 
   const minsDisplay = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secsDisplay = String(secondsLeft % 60).padStart(2, '0');
-
   const pagesToday = currentLog?.readingEntries.reduce((s, r) => s + r.pagesRead, 0) ?? 0;
   const readingHistory = Object.values(state.days)
     .flatMap((d) => d.readingEntries.map((r) => ({ ...r, dayNumber: d.dayNumber })))
@@ -108,7 +103,6 @@ export const MindSection: React.FC<MindSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Productivity Focus Timer */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -116,8 +110,7 @@ export const MindSection: React.FC<MindSectionProps> = ({
               <Timer className="h-4 w-4 text-[#20C997]" /> Deep Work & Study Timer
             </div>
             <p className="mt-0.5 text-xs text-[#6E737D]">
-              Today: {(currentLog?.studyHours ?? 0).toFixed(1)}h / {state.targets.studyHours}h target ·{' '}
-              {currentLog?.distractionFreeMinutes ?? 0} min distraction-free
+              Today: {(currentLog?.studyHours ?? 0).toFixed(1)}h / {state.targets.studyHours}h target · {currentLog?.distractionFreeMinutes ?? 0} min distraction-free
             </p>
           </div>
           <div className="flex gap-1.5">
@@ -131,9 +124,7 @@ export const MindSection: React.FC<MindSectionProps> = ({
                   setSecondsLeft(min * 60);
                 }}
                 className={`min-h-[36px] rounded-lg px-2.5 font-mono-num text-xs font-medium transition-colors ${
-                  presetMinutes === min
-                    ? 'bg-[#20C997] text-[#05140F] font-semibold'
-                    : 'bg-[#18181C] text-[#9EA3AE] hover:text-white'
+                  presetMinutes === min ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'bg-[#18181C] text-[#9EA3AE] hover:text-white'
                 }`}
               >
                 {min}m
@@ -190,57 +181,22 @@ export const MindSection: React.FC<MindSectionProps> = ({
         </div>
       </section>
 
-      {/* Reading Tracker */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-[#9EA3AE]">
-              <BookOpen className="h-4 w-4 text-[#20C997]" /> Reading Log
-            </div>
-            <h3 className="mt-1 font-display text-lg font-semibold text-[#F5F5F7]">
-              {pagesToday} / {state.targets.readingPages} pages today
-            </h3>
-          </div>
+        <div className="flex items-center gap-2 text-xs text-[#9EA3AE]">
+          <BookOpen className="h-4 w-4 text-[#20C997]" /> Reading Log
         </div>
+        <h3 className="mt-1 font-display text-lg font-semibold text-[#F5F5F7]">
+          {pagesToday} / {state.targets.readingPages} pages today
+        </h3>
 
         <form onSubmit={handleLogReading} className="mt-4 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input
-              type="text"
-              required
-              placeholder="Book title"
-              value={bookName}
-              onChange={(e) => setBookName(e.target.value)}
-              className="sm:col-span-2 min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-            />
-            <input
-              type="number"
-              required
-              min={1}
-              placeholder="Pages"
-              value={pagesRead}
-              onChange={(e) => setPagesRead(e.target.value)}
-              className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 font-mono-num text-sm text-[#F5F5F7] focus:border-[#20C997] focus:outline-none"
-            />
+            <input type="text" required placeholder="Book title" value={bookName} onChange={(e) => setBookName(e.target.value)} className="sm:col-span-2 min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+            <input type="number" required min={1} placeholder="Pages" value={pagesRead} onChange={(e) => setPagesRead(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 font-mono-num text-sm text-[#F5F5F7] focus:border-[#20C997] focus:outline-none" />
           </div>
-          <input
-            type="text"
-            placeholder="Key lesson learned"
-            value={keyLesson}
-            onChange={(e) => setKeyLesson(e.target.value)}
-            className="min-h-[44px] w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
-          <textarea
-            rows={2}
-            placeholder="Daily reading notes (optional)"
-            value={readNotes}
-            onChange={(e) => setReadNotes(e.target.value)}
-            className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]"
-          >
+          <input type="text" placeholder="Key lesson learned" value={keyLesson} onChange={(e) => setKeyLesson(e.target.value)} className="min-h-[44px] w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+          <textarea rows={2} placeholder="Daily reading notes (optional)" value={readNotes} onChange={(e) => setReadNotes(e.target.value)} className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+          <button type="submit" className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]">
             Save Reading Entry
           </button>
         </form>
@@ -251,116 +207,56 @@ export const MindSection: React.FC<MindSectionProps> = ({
               <li key={item.id} className="py-3">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-semibold text-[#F5F5F7]">{item.bookName}</span>
-                  <span className="font-mono-num text-xs text-[#20C997]">
-                    Day {item.dayNumber} · {item.pagesRead} pgs
-                  </span>
+                  <span className="font-mono-num text-xs text-[#20C997]">Day {item.dayNumber} · {item.pagesRead} pgs</span>
                 </div>
-                {item.keyLesson && (
-                  <p className="mt-1 text-xs text-[#C7CBD4]">Lesson: {item.keyLesson}</p>
-                )}
+                {item.keyLesson && <p className="mt-1 text-xs text-[#C7CBD4]">Lesson: {item.keyLesson}</p>}
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      {/* Daily Journaling */}
-      <form
-        onSubmit={handleSaveJournal}
-        className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-4"
-      >
+      <form onSubmit={handleSaveJournal} className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-4">
         <h3 className="font-display text-lg font-semibold text-[#F5F5F7]">Daily Reflection Journal</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs text-[#9EA3AE]">Today&apos;s achievement</label>
-            <textarea
-              rows={2}
-              value={achievement}
-              onChange={(e) => setAchievement(e.target.value)}
-              placeholder="What did you execute well today?"
-              className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-            />
+            <textarea rows={2} value={achievement} onChange={(e) => setAchievement(e.target.value)} placeholder="What did you execute well today?" className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
           </div>
           <div>
             <label className="mb-1.5 block text-xs text-[#9EA3AE]">Biggest mistake</label>
-            <textarea
-              rows={2}
-              value={mistake}
-              onChange={(e) => setMistake(e.target.value)}
-              placeholder="Where did you slip or hesitate?"
-              className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-            />
+            <textarea rows={2} value={mistake} onChange={(e) => setMistake(e.target.value)} placeholder="Where did you slip or hesitate?" className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
           </div>
           <div>
             <label className="mb-1.5 block text-xs text-[#9EA3AE]">What I learned</label>
-            <textarea
-              rows={2}
-              value={learned}
-              onChange={(e) => setLearned(e.target.value)}
-              placeholder="Key insight from today"
-              className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-            />
+            <textarea rows={2} value={learned} onChange={(e) => setLearned(e.target.value)} placeholder="Key insight from today" className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
           </div>
           <div>
             <label className="mb-1.5 block text-xs text-[#9EA3AE]">Tomorrow&apos;s priority</label>
-            <textarea
-              rows={2}
-              value={tomorrowPriority}
-              onChange={(e) => setTomorrowPriority(e.target.value)}
-              placeholder="Single most important target tomorrow"
-              className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-            />
+            <textarea rows={2} value={tomorrowPriority} onChange={(e) => setTomorrowPriority(e.target.value)} placeholder="Single most important target tomorrow" className="w-full rounded-xl border border-[#2A2A32] bg-[#0B0B0D] p-3 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <div className="mb-2 flex justify-between text-xs text-[#9EA3AE]">
-              <span>Mood</span>
-              <span className="font-mono-num text-[#F5F5F7]">{mood}/5</span>
-            </div>
+            <div className="mb-2 flex justify-between text-xs text-[#9EA3AE]"><span>Mood</span><span className="font-mono-num text-[#F5F5F7]">{mood}/5</span></div>
             <div className="grid grid-cols-5 gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setMood(n)}
-                  className={`min-h-[40px] rounded-xl font-mono-num text-sm font-medium ${
-                    mood === n ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'bg-[#18181C] text-[#9EA3AE]'
-                  }`}
-                >
-                  {n}
-                </button>
+                <button key={n} type="button" onClick={() => setMood(n)} className={`min-h-[40px] rounded-xl font-mono-num text-sm font-medium ${mood === n ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'bg-[#18181C] text-[#9EA3AE]'}`}>{n}</button>
               ))}
             </div>
           </div>
-
           <div>
-            <div className="mb-2 flex justify-between text-xs text-[#9EA3AE]">
-              <span>Energy Level</span>
-              <span className="font-mono-num text-[#F5F5F7]">{energy}/5</span>
-            </div>
+            <div className="mb-2 flex justify-between text-xs text-[#9EA3AE]"><span>Energy Level</span><span className="font-mono-num text-[#F5F5F7]">{energy}/5</span></div>
             <div className="grid grid-cols-5 gap-1.5">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setEnergy(n)}
-                  className={`min-h-[40px] rounded-xl font-mono-num text-sm font-medium ${
-                    energy === n ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'bg-[#18181C] text-[#9EA3AE]'
-                  }`}
-                >
-                  {n}
-                </button>
+                <button key={n} type="button" onClick={() => setEnergy(n)} className={`min-h-[40px] rounded-xl font-mono-num text-sm font-medium ${energy === n ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'bg-[#18181C] text-[#9EA3AE]'}`}>{n}</button>
               ))}
             </div>
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]"
-        >
+        <button type="submit" className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]">
           Save Journal Entry
         </button>
       </form>

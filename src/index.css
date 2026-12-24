@@ -39,7 +39,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Custom subtle dark scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -56,7 +55,6 @@
   }
 }
 
-/* Safe area bottom padding for iOS/Android standalone PWA */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
@@ -65,7 +63,6 @@
   padding-top: env(safe-area-inset-top);
 }
 
-/* Smooth compositor-only micro animations */
 @keyframes checkPop {
   0% { transform: scale(0.85); opacity: 0.5; }
   60% { transform: scale(1.1); opacity: 1; }

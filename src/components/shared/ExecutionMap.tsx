@@ -90,7 +90,6 @@ export const ExecutionMap: React.FC<ExecutionMapProps> = ({ state, compact = fal
         })}
       </div>
 
-      {/* Day Detail Drawer / Modal */}
       {selectedDay !== null && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center"
@@ -120,7 +119,6 @@ export const ExecutionMap: React.FC<ExecutionMapProps> = ({ state, compact = fal
 
             {selectedLog ? (
               <div className="mt-5 space-y-5">
-                {/* Summary row */}
                 <div className="grid grid-cols-3 gap-3">
                   <div className="rounded-2xl bg-[#18181C] p-3">
                     <div className="flex items-center gap-1.5 text-[11px] text-[#9EA3AE]">
@@ -148,25 +146,18 @@ export const ExecutionMap: React.FC<ExecutionMapProps> = ({ state, compact = fal
                   </div>
                 </div>
 
-                {/* Progress photo */}
                 {selectedLog.progressPhotoId && (
                   <div className="overflow-hidden rounded-2xl border border-[#232329] bg-[#0D0D10]">
                     <div className="aspect-[4/3] w-full">
-                      <PhotoView
-                        photoId={selectedLog.progressPhotoId}
-                        alt={`Day ${selectedDay} progress photograph`}
-                      />
+                      <PhotoView photoId={selectedLog.progressPhotoId} alt={`Day ${selectedDay} progress photograph`} />
                     </div>
                   </div>
                 )}
 
-                {/* Task breakdown */}
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#9EA3AE]">
                     <span>Checklist</span>
-                    <span className="font-mono-num">
-                      {getDayCompletionStats(state, selectedLog).percent}% complete
-                    </span>
+                    <span className="font-mono-num">{getDayCompletionStats(state, selectedLog).percent}% complete</span>
                   </div>
                   <ul className="mt-2.5 divide-y divide-[#1E1E24] rounded-2xl border border-[#202026] bg-[#16161A]">
                     {allTasks.map((task) => {
@@ -183,7 +174,6 @@ export const ExecutionMap: React.FC<ExecutionMapProps> = ({ state, compact = fal
                   </ul>
                 </div>
 
-                {/* Study & Recovery */}
                 <div className="flex flex-wrap gap-4 text-xs text-[#9EA3AE]">
                   <span className="flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5 text-[#20C997]" />
@@ -194,7 +184,6 @@ export const ExecutionMap: React.FC<ExecutionMapProps> = ({ state, compact = fal
                   )}
                 </div>
 
-                {/* Journal highlight */}
                 {selectedLog.journal?.achievement && (
                   <div className="rounded-2xl bg-[#18181C] p-4">
                     <div className="text-xs text-[#9EA3AE]">Achievement</div>

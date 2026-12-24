@@ -134,7 +134,6 @@ export function recalculateStreaks(state: ChallengeState): { currentStreak: numb
       running = 0;
     }
   }
-  // Current streak counts backwards from current completed or previous day
   let current = 0;
   const startCheck = state.days[state.currentDay]?.status === 'completed'
     ? state.currentDay

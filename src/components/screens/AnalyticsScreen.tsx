@@ -16,11 +16,7 @@ import {
 import type { ChallengeState } from '../../types/app';
 import { MILESTONE_DAYS } from '../../lib/constants';
 import { generateTransformationPdf } from '../../lib/pdfReport';
-import {
-  formatPace,
-  getCompletedDaysCount,
-  getDayCompletionStats,
-} from '../../lib/utils';
+import { formatPace, getCompletedDaysCount, getDayCompletionStats } from '../../lib/utils';
 import { ExecutionMap } from '../shared/ExecutionMap';
 import { PhotoView } from '../ui/PhotoView';
 
@@ -37,7 +33,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
     [state.days]
   );
 
-  // Daily completion series
   const completionData = useMemo(
     () =>
       dayList.map((d) => ({
@@ -50,7 +45,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
     [dayList, state]
   );
 
-  // Weekly consistency (Weeks 1..11)
   const weeklyData = useMemo(() => {
     const weeks = Array.from({ length: 11 }, (_, i) => ({
       week: `W${i + 1}`,
@@ -63,36 +57,23 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
     });
     return weeks
       .filter((_, idx) => idx <= Math.floor((state.currentDay - 1) / 7) || weeks[idx].completed > 0)
-      .map((w) => ({
-        week: w.week,
-        consistency: Math.round((w.completed / w.possible) * 100),
-      }));
+      .map((w) => ({ week: w.week, consistency: Math.round((w.completed / w.possible) * 100) }));
   }, [dayList, state.currentDay]);
 
-  // Weight & measurement series
   const measurementData = useMemo(
     () =>
       [...state.measurements]
         .sort((a, b) => a.dayNumber - b.dayNumber)
-        .map((m) => ({
-          day: `D${m.dayNumber}`,
-          weight: m.weightKg,
-          waist: m.waistCm ?? null,
-          chest: m.chestCm ?? null,
-        })),
+        .map((m) => ({ day: `D${m.dayNumber}`, weight: m.weightKg, waist: m.waistCm ?? null })),
     [state.measurements]
   );
 
-  // Strength & running series
   const strengthData = useMemo(
     () =>
       [...state.gymLogs]
         .sort((a, b) => a.loggedAt.localeCompare(b.loggedAt))
         .slice(-15)
-        .map((g) => ({
-          day: `D${g.dayNumber}`,
-          weight: g.bestWeightKg,
-        })),
+        .map((g) => ({ day: `D${g.dayNumber}`, weight: g.bestWeightKg })),
     [state.gymLogs]
   );
 
@@ -101,15 +82,10 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
       [...state.runningLogs]
         .sort((a, b) => a.loggedAt.localeCompare(b.loggedAt))
         .slice(-15)
-        .map((r) => ({
-          day: `D${r.dayNumber}`,
-          distance: r.distanceKm,
-          pace: Number(r.paceMinPerKm.toFixed(2)),
-        })),
+        .map((r) => ({ day: `D${r.dayNumber}`, distance: r.distanceKm })),
     [state.runningLogs]
   );
 
-  // Milestone comparisons: Day 1, 15, 30, 45, 60, 75
   const milestoneRows = useMemo(() => {
     return MILESTONE_DAYS.map((mDay) => {
       const log = state.days[mDay];
@@ -119,12 +95,9 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
       const pagesCum = dayList
         .filter((d) => d.dayNumber <= mDay)
         .reduce((s, d) => s + d.readingEntries.reduce((rs, r) => rs + r.pagesRead, 0), 0);
-      const studyCum = dayList
-        .filter((d) => d.dayNumber <= mDay)
-        .reduce((s, d) => s + d.studyHours, 0);
+      const studyCum = dayList.filter((d) => d.dayNumber <= mDay).reduce((s, d) => s + d.studyHours, 0);
       return {
         day: mDay,
-        logged: !!log || !!meas,
         completion: log ? `${getDayCompletionStats(state, log).percent}%` : '—',
         weight: meas ? `${meas.weightKg.toFixed(1)} kg` : '—',
         waist: meas?.waistCm ? `${meas.waistCm.toFixed(1)} cm` : '—',
@@ -135,7 +108,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
     });
   }, [state, dayList]);
 
-  // Final report summary
   const completedDays = getCompletedDaysCount(state);
   const totalPages = dayList.reduce((s, d) => s + d.readingEntries.reduce((rs, r) => rs + r.pagesRead, 0), 0);
   const totalStudy = dayList.reduce((s, d) => s + d.studyHours, 0);
@@ -167,12 +139,8 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
     <div className="animate-fade-in space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F5F7]">
-            Analytics & Reports
-          </h1>
-          <p className="mt-1 text-sm text-[#9EA3AE]">
-            Real data trends computed directly from your logged days.
-          </p>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5F5F7]">Analytics & Reports</h1>
+          <p className="mt-1 text-sm text-[#9EA3AE]">Real data trends computed directly from your logged days.</p>
         </div>
 
         <button
@@ -186,9 +154,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
         </button>
       </div>
 
-      {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* Daily Completion Rate */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">Daily Completion Rate (%)</h2>
           {completionData.length === 0 ? (
@@ -214,7 +180,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
           )}
         </section>
 
-        {/* Weekly Consistency */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">Weekly Consistency (%)</h2>
           {weeklyData.length === 0 ? (
@@ -234,7 +199,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
           )}
         </section>
 
-        {/* Weight & Body Measurements */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">Weight & Waist Trend</h2>
           {measurementData.length === 0 ? (
@@ -255,7 +219,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
           )}
         </section>
 
-        {/* Strength & Running */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">
             {strengthData.length >= runningData.length ? 'Strength Progression (kg)' : 'Running Distance (km)'}
@@ -289,7 +252,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
           )}
         </section>
 
-        {/* Reading & Study Hours */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">Reading & Study Output</h2>
           {completionData.length === 0 ? (
@@ -310,7 +272,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
           )}
         </section>
 
-        {/* Sleep Trends */}
         <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
           <h2 className="font-display text-base font-semibold text-[#F5F5F7]">Sleep Trend (hrs)</h2>
           {completionData.every((d) => d.sleep === null) ? (
@@ -331,14 +292,9 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
         </section>
       </div>
 
-      {/* Milestone Comparison Table */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold text-[#F5F5F7]">
-          Checkpoint Comparison
-        </h2>
-        <p className="mt-0.5 text-xs text-[#9EA3AE]">
-          Day 1 vs Day 15 vs Day 30 vs Day 45 vs Day 60 vs Day 75
-        </p>
+        <h2 className="font-display text-lg font-semibold text-[#F5F5F7]">Checkpoint Comparison</h2>
+        <p className="mt-0.5 text-xs text-[#9EA3AE]">Day 1 vs Day 15 vs Day 30 vs Day 45 vs Day 60 vs Day 75</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[600px] text-left text-sm">
             <thead>
@@ -369,42 +325,20 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
         </div>
       </section>
 
-      {/* Final Transformation Report Preview */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[#F5F5F7]">
-              Transformation Report Snapshot
-            </h2>
-            <p className="mt-0.5 text-xs text-[#9EA3AE]">
-              Live summary included in your downloadable PDF report.
-            </p>
+            <h2 className="font-display text-lg font-semibold text-[#F5F5F7]">Transformation Report Snapshot</h2>
+            <p className="mt-0.5 text-xs text-[#9EA3AE]">Live summary included in your downloadable PDF report.</p>
           </div>
-          <span className="font-mono-num text-xs text-[#20C997]">
-            {completedDays}/75 days ({Math.round((completedDays / 75) * 100)}%)
-          </span>
+          <span className="font-mono-num text-xs text-[#20C997]">{completedDays}/75 days ({Math.round((completedDays / 75) * 100)}%)</span>
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl bg-[#18181C] p-4">
-            <div className="text-xs text-[#9EA3AE]">Weight Delta</div>
-            <div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">
-              {endW - startW >= 0 ? '+' : ''}
-              {(endW - startW).toFixed(1)} kg
-            </div>
-          </div>
-          <div className="rounded-2xl bg-[#18181C] p-4">
-            <div className="text-xs text-[#9EA3AE]">Pages Completed</div>
-            <div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalPages}</div>
-          </div>
-          <div className="rounded-2xl bg-[#18181C] p-4">
-            <div className="text-xs text-[#9EA3AE]">Study Hours</div>
-            <div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalStudy.toFixed(1)}h</div>
-          </div>
-          <div className="rounded-2xl bg-[#18181C] p-4">
-            <div className="text-xs text-[#9EA3AE]">Total Run</div>
-            <div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalDistance.toFixed(1)} km</div>
-          </div>
+          <div className="rounded-2xl bg-[#18181C] p-4"><div className="text-xs text-[#9EA3AE]">Weight Delta</div><div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{endW - startW >= 0 ? '+' : ''}{(endW - startW).toFixed(1)} kg</div></div>
+          <div className="rounded-2xl bg-[#18181C] p-4"><div className="text-xs text-[#9EA3AE]">Pages Completed</div><div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalPages}</div></div>
+          <div className="rounded-2xl bg-[#18181C] p-4"><div className="text-xs text-[#9EA3AE]">Study Hours</div><div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalStudy.toFixed(1)}h</div></div>
+          <div className="rounded-2xl bg-[#18181C] p-4"><div className="text-xs text-[#9EA3AE]">Total Run</div><div className="mt-1 font-mono-num text-lg font-bold text-[#F5F5F7]">{totalDistance.toFixed(1)} km</div></div>
         </div>
 
         {beforePhoto && (
@@ -427,7 +361,6 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ state, onNotif
         )}
       </section>
 
-      {/* Full Execution Map */}
       <ExecutionMap state={state} />
     </div>
   );

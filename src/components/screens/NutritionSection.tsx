@@ -85,14 +85,11 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Calorie & Macro Overview */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-bold text-[#F5F5F7]">Nutrition Summary</h2>
-            <p className="mt-0.5 text-xs text-[#9EA3AE]">
-              Day {state.currentDay} target: {state.targets.dailyCalories} kcal
-            </p>
+            <p className="mt-0.5 text-xs text-[#9EA3AE]">Day {state.currentDay} target: {state.targets.dailyCalories} kcal</p>
           </div>
           <div className="text-right">
             <div className="font-mono-num text-2xl font-bold text-[#F5F5F7]">
@@ -107,12 +104,8 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
 
         <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#1C1C22]">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              remainingCal >= 0 ? 'bg-[#20C997]' : 'bg-[#F59E0B]'
-            }`}
-            style={{
-              width: `${Math.min(100, Math.round((totals.calories / Math.max(1, state.targets.dailyCalories)) * 100))}%`,
-            }}
+            className={`h-full rounded-full transition-all duration-300 ${remainingCal >= 0 ? 'bg-[#20C997]' : 'bg-[#F59E0B]'}`}
+            style={{ width: `${Math.min(100, Math.round((totals.calories / Math.max(1, state.targets.dailyCalories)) * 100))}%` }}
           />
         </div>
 
@@ -124,8 +117,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
               <div key={m.label} className="rounded-2xl bg-[#18181C] p-3.5">
                 <div className="text-xs text-[#9EA3AE]">{m.label}</div>
                 <div className="mt-1 font-mono-num text-base font-semibold text-[#F5F5F7]">
-                  {m.current}
-                  <span className="text-xs font-normal text-[#6E737D]">/{m.target}{m.unit}</span>
+                  {m.current}<span className="text-xs font-normal text-[#6E737D]">/{m.target}{m.unit}</span>
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#24242C]">
                   <div className="h-full rounded-full bg-[#20C997]" style={{ width: `${pct}%` }} />
@@ -139,7 +131,6 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
         </div>
       </section>
 
-      {/* Hydration Tracker */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -147,8 +138,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
               <Droplets className="h-4 w-4 text-[#20C997]" /> Daily Hydration
             </div>
             <div className="mt-1 font-mono-num text-2xl font-bold text-[#F5F5F7]">
-              {waterMl}{' '}
-              <span className="text-sm font-normal text-[#6E737D]">/ {state.targets.waterMl} ml</span>
+              {waterMl} <span className="text-sm font-normal text-[#6E737D]">/ {state.targets.waterMl} ml</span>
             </div>
           </div>
 
@@ -197,8 +187,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
               onClick={() => onAddWater(state.currentDay, amt)}
               className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#2A2A32] bg-[#18181C] font-mono-num text-xs font-semibold text-[#F5F5F7] transition-colors hover:border-[#20C997]/60 hover:text-[#20C997]"
             >
-              <Plus className="h-3.5 w-3.5" />
-              {amt}ml
+              <Plus className="h-3.5 w-3.5" />{amt}ml
             </button>
           ))}
           <button
@@ -206,8 +195,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
             onClick={() => onAddWater(state.currentDay, -250)}
             className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#2A2A32] bg-[#0E0E11] font-mono-num text-xs font-medium text-[#9EA3AE] hover:text-white"
           >
-            <Minus className="h-3.5 w-3.5" />
-            250ml
+            <Minus className="h-3.5 w-3.5" />250ml
           </button>
         </div>
         <p className="mt-3 text-xs text-[#6E737D]">
@@ -215,11 +203,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
         </p>
       </section>
 
-      {/* Meal Logging Form */}
-      <form
-        onSubmit={handleLogMeal}
-        className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-4"
-      >
+      <form onSubmit={handleLogMeal} className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-4">
         <h3 className="font-display text-lg font-semibold text-[#F5F5F7]">Log a Meal</h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MEAL_CATEGORIES.map((c) => (
@@ -228,9 +212,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
               type="button"
               onClick={() => setCategory(c.id)}
               className={`min-h-[40px] rounded-xl text-xs font-medium transition-colors ${
-                category === c.id
-                  ? 'bg-[#20C997] text-[#05140F] font-semibold'
-                  : 'border border-[#2A2A32] bg-[#18181C] text-[#9EA3AE] hover:text-white'
+                category === c.id ? 'bg-[#20C997] text-[#05140F] font-semibold' : 'border border-[#2A2A32] bg-[#18181C] text-[#9EA3AE] hover:text-white'
               }`}
             >
               {c.label}
@@ -239,61 +221,21 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            required
-            placeholder="Meal name (e.g., Eggs & oats)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
-          <input
-            type="number"
-            required
-            min={1}
-            placeholder="Calories (kcal)"
-            value={calories}
-            onChange={(e) => setCalories(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
+          <input type="text" required placeholder="Meal name (e.g., Eggs & oats)" value={name} onChange={(e) => setName(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+          <input type="number" required min={1} placeholder="Calories (kcal)" value={calories} onChange={(e) => setCalories(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3.5 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
         </div>
 
         <div className="grid grid-cols-3 gap-3">
-          <input
-            type="number"
-            min={0}
-            placeholder="Protein (g)"
-            value={protein}
-            onChange={(e) => setProtein(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
-          <input
-            type="number"
-            min={0}
-            placeholder="Carbs (g)"
-            value={carbs}
-            onChange={(e) => setCarbs(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
-          <input
-            type="number"
-            min={0}
-            placeholder="Fat (g)"
-            value={fat}
-            onChange={(e) => setFat(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none"
-          />
+          <input type="number" min={0} placeholder="Protein (g)" value={protein} onChange={(e) => setProtein(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+          <input type="number" min={0} placeholder="Carbs (g)" value={carbs} onChange={(e) => setCarbs(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
+          <input type="number" min={0} placeholder="Fat (g)" value={fat} onChange={(e) => setFat(e.target.value)} className="min-h-[44px] rounded-xl border border-[#2A2A32] bg-[#0B0B0D] px-3 font-mono-num text-sm text-[#F5F5F7] placeholder:text-[#5B606B] focus:border-[#20C997] focus:outline-none" />
         </div>
 
-        <button
-          type="submit"
-          className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] transition-colors hover:bg-[#1AB386]"
-        >
+        <button type="submit" className="min-h-[46px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] transition-colors hover:bg-[#1AB386]">
           Add Meal
         </button>
       </form>
 
-      {/* Logged Meals List */}
       <section className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6">
         <h3 className="font-display text-lg font-semibold text-[#F5F5F7]">Today&apos;s Meals</h3>
         {!currentLog?.meals.length ? (
@@ -309,9 +251,7 @@ export const NutritionSection: React.FC<NutritionSectionProps> = ({
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono-num text-sm font-semibold text-[#20C997]">
-                    {meal.calories} kcal
-                  </span>
+                  <span className="font-mono-num text-sm font-semibold text-[#20C997]">{meal.calories} kcal</span>
                   <button
                     type="button"
                     aria-label={`Remove ${meal.name}`}

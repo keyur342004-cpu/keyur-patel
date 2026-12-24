@@ -3,10 +3,10 @@ import type { ChallengeState, CoreTask, UserTargets } from '../types/app';
 export const APP_STORAGE_KEY = '75hard_tracker_state_v1';
 
 export const MEDIA_ASSETS = {
-  heroBanner: '/src/assets/images/hero_discipline_dark_1798091148257.jpg',
-  fitnessGymBanner: '/src/assets/images/fitness_gym_dark_1798091147993.jpg',
-  runningTrackBanner: '/src/assets/images/running_track_dark_1798091148780.jpg',
-  defaultAvatar: '/src/assets/images/avatar_athlete_1798091147561.jpg',
+  heroBanner: '/src/assets/images/hero_discipline_dark_1798106332771.jpg',
+  fitnessGymBanner: '/src/assets/images/fitness_gym_dark_1798106332692.jpg',
+  runningTrackBanner: '/src/assets/images/running_track_dark_1798106332659.jpg',
+  defaultAvatar: '/src/assets/images/avatar_athlete_1798106330339.jpg',
 } as const;
 
 export const CORE_75_HARD_TASKS: CoreTask[] = [

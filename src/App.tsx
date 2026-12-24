@@ -112,7 +112,6 @@ export default function App() {
         />
       )}
 
-      {/* Subtle Floating Toast */}
       {toast && (
         <div
           role="status"

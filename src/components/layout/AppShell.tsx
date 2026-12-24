@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  BarChart3,
-  CheckSquare,
-  Dumbbell,
-  Home,
-  User,
-} from 'lucide-react';
+import { BarChart3, CheckSquare, Dumbbell, Home, User } from 'lucide-react';
 import type { NavTab } from '../../types/app';
 import { OfflineIndicator, PWAInstallButton } from '../ui/PWAInstallButton';
 
@@ -47,7 +41,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] rounded-xl"
+          className="flex items-center gap-3 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#20C997]/30 bg-[#121214] font-display text-base font-bold text-[#20C997]">
             75
@@ -97,8 +91,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </aside>
 
-      {/* Mobile Compact Header (strictly under 15% cap combined with bottom nav) */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#1A1A1F] bg-[#080808]/92 px-4 pt-safe backdrop-blur-md lg:hidden">
+      {/* Mobile Compact Header with direct Install App action */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#1A1A1F] bg-[#080808]/92 px-4 pt-safe backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => onSelectTab('home')}
@@ -106,8 +100,11 @@ export const AppShell: React.FC<AppShellProps> = ({
         >
           75 HARD
         </button>
-        <div className="font-mono-num text-xs font-medium text-[#9EA3AE] whitespace-nowrap shrink-0">
-          {statusText}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span className="font-mono-num text-[11px] font-medium text-[#9EA3AE] whitespace-nowrap">
+            {isActive ? `D${currentDay}/75` : 'Ready'}
+          </span>
+          <PWAInstallButton compact />
         </div>
       </header>
 

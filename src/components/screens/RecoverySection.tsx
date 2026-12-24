@@ -50,12 +50,7 @@ export const RecoverySection: React.FC<RecoverySectionProps> = ({
     onNotify('Recovery log saved.');
   };
 
-  const renderRating = (
-    label: string,
-    hint: string,
-    value: number,
-    onChange: (n: number) => void
-  ) => (
+  const renderRating = (label: string, hint: string, value: number, onChange: (n: number) => void) => (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
         <span className="text-xs font-medium text-[#E5E7EB]">{label}</span>
@@ -91,11 +86,7 @@ export const RecoverySection: React.FC<RecoverySectionProps> = ({
                   : 'border-amber-500/35 bg-amber-500/10 text-amber-100'
               }`}
             >
-              <AlertTriangle
-                className={`mt-0.5 h-5 w-5 shrink-0 ${
-                  w.severity === 'critical' ? 'text-[#EF4444]' : 'text-amber-400'
-                }`}
-              />
+              <AlertTriangle className={`mt-0.5 h-5 w-5 shrink-0 ${w.severity === 'critical' ? 'text-[#EF4444]' : 'text-amber-400'}`} />
               <div>
                 <div className="text-sm font-semibold">{w.title}</div>
                 <p className="mt-0.5 text-xs leading-relaxed opacity-85">{w.message}</p>
@@ -105,28 +96,19 @@ export const RecoverySection: React.FC<RecoverySectionProps> = ({
         </div>
       )}
 
-      <form
-        onSubmit={handleSave}
-        className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-5"
-      >
+      <form onSubmit={handleSave} className="rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-[#9EA3AE]">
               <Moon className="h-4 w-4 text-[#20C997]" /> Recovery Check-In
             </div>
-            <h2 className="mt-1 font-display text-xl font-bold text-[#F5F5F7]">
-              Day {state.currentDay} Readiness
-            </h2>
+            <h2 className="mt-1 font-display text-xl font-bold text-[#F5F5F7]">Day {state.currentDay} Readiness</h2>
           </div>
-          <div className="text-right text-xs text-[#6E737D]">
-            Target: {state.targets.sleepHours}h sleep
-          </div>
+          <div className="text-right text-xs text-[#6E737D]">Target: {state.targets.sleepHours}h sleep</div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[#E5E7EB]">
-            Sleep Duration (hours)
-          </label>
+          <label className="mb-1.5 block text-xs font-medium text-[#E5E7EB]">Sleep Duration (hours)</label>
           <input
             type="number"
             step="0.5"
@@ -150,12 +132,7 @@ export const RecoverySection: React.FC<RecoverySectionProps> = ({
             <div className="text-sm font-medium text-[#F5F5F7]">Joint or injury pain present</div>
             <div className="text-xs text-[#9EA3AE]">Flags a recovery warning to avoid worsening strain</div>
           </div>
-          <input
-            type="checkbox"
-            checked={painFlag}
-            onChange={(e) => setPainFlag(e.target.checked)}
-            className="h-5 w-5 accent-[#EF4444]"
-          />
+          <input type="checkbox" checked={painFlag} onChange={(e) => setPainFlag(e.target.checked)} className="h-5 w-5 accent-[#EF4444]" />
         </label>
 
         <div>
@@ -169,10 +146,7 @@ export const RecoverySection: React.FC<RecoverySectionProps> = ({
           />
         </div>
 
-        <button
-          type="submit"
-          className="min-h-[48px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]"
-        >
+        <button type="submit" className="min-h-[48px] w-full rounded-xl bg-[#20C997] text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]">
           Save Recovery Check-In
         </button>
       </form>

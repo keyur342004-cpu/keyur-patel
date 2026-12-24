@@ -1,13 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Camera,
-  Check,
-  Edit2,
-  Lock,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { AlertTriangle, Camera, Check, Edit2, Lock, Plus, Trash2 } from 'lucide-react';
 import type { ChallengeMode, ChallengeState, CoreTask } from '../../types/app';
 import { compressImageFile, savePhoto } from '../../lib/photoDb';
 import {
@@ -70,13 +62,9 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
   const isDayLockedCompleted = currentLog?.status === 'completed';
 
   const handleTaskPress = (task: CoreTask) => {
-    if (!state.isActive) {
-      onStartChallenge(state.mode);
-    }
+    if (!state.isActive) onStartChallenge(state.mode);
     if (isDayLockedCompleted) return;
-    const isCompleted = !!currentLog?.tasks[task.id]?.completed;
-    if (isCompleted) {
-      // Prevent accidental unchecking
+    if (currentLog?.tasks[task.id]?.completed) {
       setPendingUncheck(task);
       return;
     }
@@ -120,7 +108,6 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Summary & Challenge Mode Switch */}
       <div className="flex flex-col gap-4 rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-xs text-[#9EA3AE]">
@@ -130,30 +117,20 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-3">
-            <h2 className="font-display text-2xl font-bold text-[#F5F5F7]">
-              Daily Protocol
-            </h2>
-            <span className="font-mono-num text-sm font-semibold text-[#20C997]">
-              {stats.percent}%
-            </span>
+            <h2 className="font-display text-2xl font-bold text-[#F5F5F7]">Daily Protocol</h2>
+            <span className="font-mono-num text-sm font-semibold text-[#20C997]">{stats.percent}%</span>
           </div>
           <div className="mt-3 h-2 w-full max-w-sm overflow-hidden rounded-full bg-[#1C1C22]">
-            <div
-              className="h-full rounded-full bg-[#20C997] transition-all duration-300"
-              style={{ width: `${stats.percent}%` }}
-            />
+            <div className="h-full rounded-full bg-[#20C997] transition-all duration-300" style={{ width: `${stats.percent}%` }} />
           </div>
         </div>
 
-        {/* Mode Segmented Control */}
         <div className="inline-flex shrink-0 self-start rounded-xl border border-[#232329] bg-[#0B0B0D] p-1 sm:self-center">
           <button
             type="button"
             onClick={() => onSetMode('original')}
             className={`min-h-[40px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              state.mode === 'original'
-                ? 'bg-[#20C997] text-[#05140F]'
-                : 'text-[#9EA3AE] hover:text-white'
+              state.mode === 'original' ? 'bg-[#20C997] text-[#05140F]' : 'text-[#9EA3AE] hover:text-white'
             }`}
           >
             Original 75 Hard
@@ -162,9 +139,7 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
             type="button"
             onClick={() => onSetMode('modified')}
             className={`min-h-[40px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              state.mode === 'modified'
-                ? 'bg-[#20C997] text-[#05140F]'
-                : 'text-[#9EA3AE] hover:text-white'
+              state.mode === 'modified' ? 'bg-[#20C997] text-[#05140F]' : 'text-[#9EA3AE] hover:text-white'
             }`}
           >
             Modified
@@ -172,7 +147,6 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
         </div>
       </div>
 
-      {/* Checklist Items */}
       <div className="divide-y divide-[#1E1E24] overflow-hidden rounded-3xl border border-[#222228] bg-[#121214]">
         {allTasks.map((task) => {
           const record = currentLog?.tasks[task.id];
@@ -199,21 +173,13 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`text-sm font-semibold transition-colors sm:text-[15px] ${
-                        done ? 'text-[#9EA3AE] line-through' : 'text-[#F5F5F7]'
-                      }`}
-                    >
+                    <span className={`text-sm font-semibold sm:text-[15px] ${done ? 'text-[#9EA3AE] line-through' : 'text-[#F5F5F7]'}`}>
                       {task.title}
                     </span>
-                    <span className="text-[11px] text-[#6E737D]">
-                      {task.isCore ? 'Required' : 'Custom'}
-                    </span>
+                    <span className="text-[11px] text-[#6E737D]">{task.isCore ? 'Required' : 'Custom'}</span>
                   </div>
                   {task.description && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#8E94A0]">
-                      {task.description}
-                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#8E94A0]">{task.description}</p>
                   )}
                   {done && record?.completedAt && (
                     <div className="mt-1 font-mono-num text-[11px] text-[#20C997]">
@@ -236,10 +202,7 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
                     />
                     {currentLog?.progressPhotoId && (
                       <div className="h-10 w-10 overflow-hidden rounded-lg border border-[#2B2B33]">
-                        <PhotoView
-                          photoId={currentLog.progressPhotoId}
-                          alt="Today's progress"
-                        />
+                        <PhotoView photoId={currentLog.progressPhotoId} alt="Today's progress" />
                       </div>
                     )}
                     <button
@@ -285,12 +248,8 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
         })}
       </div>
 
-      {/* Add Custom Task Trigger / Form */}
       {showAddForm ? (
-        <form
-          onSubmit={handleSaveTaskForm}
-          className="rounded-3xl border border-[#222228] bg-[#121214] p-5 space-y-4"
-        >
+        <form onSubmit={handleSaveTaskForm} className="rounded-3xl border border-[#222228] bg-[#121214] p-5 space-y-4">
           <h3 className="font-display text-base font-semibold text-[#F5F5F7]">
             {editingTask ? 'Edit Custom Task' : 'New Custom Task'}
           </h3>
@@ -316,10 +275,7 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
             />
           </div>
           <div className="flex gap-2.5">
-            <button
-              type="submit"
-              className="min-h-[44px] rounded-xl bg-[#20C997] px-5 text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]"
-            >
+            <button type="submit" className="min-h-[44px] rounded-xl bg-[#20C997] px-5 text-sm font-semibold text-[#05140F] hover:bg-[#1AB386]">
               {editingTask ? 'Save Changes' : 'Add Task'}
             </button>
             <button
@@ -347,15 +303,10 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
         </button>
       )}
 
-      {/* Day Advancement / Strict Rule Enforcement */}
       <div className="flex flex-col gap-3 rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F7]">
-            {stats.allRequiredDone ? (
-              <Check className="h-4 w-4 text-[#20C997]" />
-            ) : (
-              <Lock className="h-4 w-4 text-[#6E737D]" />
-            )}
+            {stats.allRequiredDone ? <Check className="h-4 w-4 text-[#20C997]" /> : <Lock className="h-4 w-4 text-[#6E737D]" />}
             {stats.allRequiredDone
               ? `Ready to lock in Day ${state.currentDay}`
               : `${stats.requiredCompletedCount}/${stats.requiredTotalCount} required rules complete`}
@@ -388,11 +339,10 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
         </div>
       </div>
 
-      {/* Confirmation Modals */}
       <ConfirmModal
         open={!!pendingUncheck}
         title="Uncheck completed task?"
-        description={`"${pendingUncheck?.title}" is already marked complete. Unchecking prevents accidental edits to your daily record.`}
+        description={`"${pendingUncheck?.title}" is already marked complete. Confirm to revert it.`}
         confirmLabel="Uncheck Task"
         variant="danger"
         onConfirm={() => {
@@ -434,7 +384,7 @@ export const DailyChecklistSection: React.FC<DailyChecklistSectionProps> = ({
       <ConfirmModal
         open={showFailConfirm}
         title={`Mark Day ${state.currentDay} as missed?`}
-        description="This records Day as red on your 75-Day Execution Map for honest tracking. You can still reset the challenge from Profile."
+        description="This records the day as red on your 75-Day Execution Map."
         confirmLabel="Mark Missed"
         variant="danger"
         onConfirm={() => {

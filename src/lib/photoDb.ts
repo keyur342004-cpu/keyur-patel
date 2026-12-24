@@ -51,20 +51,6 @@ export async function deletePhoto(id: string): Promise<void> {
   });
 }
 
-export async function getAllPhotoIds(): Promise<string[]> {
-  try {
-    const db = await openPhotoDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAllKeys();
-      req.onsuccess = () => resolve((req.result as string[]) ?? []);
-      req.onerror = () => reject(req.error);
-    });
-  } catch {
-    return [];
-  }
-}
-
 export async function clearAllPhotos(): Promise<void> {
   try {
     const db = await openPhotoDB();

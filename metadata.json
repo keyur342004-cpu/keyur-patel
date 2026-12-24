@@ -1,6 +1,6 @@
 {
   "name": "75 HARD – Transformation Tracker",
-  "description": "A disciplined, offline-first fitness, nutrition, mental development, recovery, and 75-day challenge transformation tracker.",
+  "description": "An installable, offline-first fitness, nutrition, mental development, recovery, and 75-day challenge transformation tracker.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

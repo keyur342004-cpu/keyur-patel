@@ -52,25 +52,25 @@ export interface JournalEntry {
   mistake: string;
   learned: string;
   tomorrowPriority: string;
-  mood: number; // 1-5
-  energy: number; // 1-5
+  mood: number;
+  energy: number;
   updatedAt: string;
 }
 
 export interface RecoveryEntry {
   sleepHours: number;
-  sleepQuality: number; // 1-5
-  soreness: number; // 1-5 (5 = severe soreness)
-  energy: number; // 1-5
-  mood: number; // 1-5
+  sleepQuality: number;
+  soreness: number;
+  energy: number;
+  mood: number;
   painFlag: boolean;
   notes: string;
   updatedAt: string;
 }
 
 export interface DayLog {
-  dayNumber: number; // 1..75
-  dateKey: string; // YYYY-MM-DD
+  dayNumber: number;
+  dateKey: string;
   status: 'in_progress' | 'completed' | 'failed';
   tasks: Record<string, DayTaskRecord>;
   progressPhotoId?: string;
@@ -148,14 +148,14 @@ export interface UserProfile {
   startingWeightKg: number;
   unitSystem: 'metric' | 'imperial';
   notificationsEnabled: boolean;
-  reminderTime: string; // HH:MM
+  reminderTime: string;
 }
 
 export interface ChallengeState {
   isActive: boolean;
   isCompleted: boolean;
-  startDateKey: string | null; // YYYY-MM-DD
-  currentDay: number; // 1..75
+  startDateKey: string | null;
+  currentDay: number;
   mode: ChallengeMode;
   longestStreak: number;
   currentStreak: number;

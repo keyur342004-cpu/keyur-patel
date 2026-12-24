@@ -26,9 +26,7 @@ export const PhotoView: React.FC<PhotoViewProps> = ({
       return;
     }
     void getPhoto(photoId).then((data) => {
-      if (active) {
-        setSrc(data ?? fallbackSrc ?? null);
-      }
+      if (active) setSrc(data ?? fallbackSrc ?? null);
     });
     return () => {
       active = false;

@@ -40,9 +40,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [showStartPicker, setShowStartPicker] = useState(false);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCountdown(formatTimeRemainingToMidnight());
-    }, 1000);
+    const timer = window.setInterval(() => setCountdown(formatTimeRemainingToMidnight()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -56,34 +54,28 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const warnings = analyzeRecoveryWarnings(state);
   const pagesToday = currentLog?.readingEntries.reduce((s, r) => s + r.pagesRead, 0) ?? 0;
 
-  // Progress ring math
   const radius = 34;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (dayStats.percent / 100) * circumference;
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Hero Discipline Banner */}
       <section className="relative overflow-hidden rounded-3xl border border-[#232329] bg-[#121214]">
         <div className="absolute inset-0">
           <img
             src={MEDIA_ASSETS.heroBanner}
             alt="Outdoor runner silhouetted at dawn"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover opacity-55"
+            className="h-full w-full object-cover object-right opacity-60"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#080808] via-[#080808]/88 to-[#080808]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/95 via-transparent to-[#080808]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#080808] via-[#080808]/88 to-[#080808]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/95 via-transparent to-[#080808]/35" />
         </div>
 
         <div className="relative z-10 flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <div className="text-xs font-medium tracking-wide text-[#20C997]">
-              {state.isCompleted
-                ? '75 HARD Completed'
-                : state.isActive
-                ? '75 HARD Active'
-                : '75 HARD Ready'}{' '}
+              {state.isCompleted ? '75 HARD Completed' : state.isActive ? '75 HARD Active' : '75 HARD Ready'}{' '}
               <span className="text-[#6E737D]">·</span>{' '}
               <span className="text-[#C7CBD4]">
                 {state.mode === 'original' ? 'Original Rules' : 'Modified Mode'}
@@ -134,7 +126,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </div>
 
-          {/* Midnight Countdown Block */}
           <div className="rounded-2xl border border-[#2A2A32] bg-[#0B0B0D]/90 px-5 py-4 backdrop-blur-md lg:min-w-[230px]">
             <div className="text-xs text-[#9EA3AE]">Remaining until midnight</div>
             <div className="mt-1 font-mono-num text-3xl font-semibold tracking-tight text-[#F5F5F7]">
@@ -147,7 +138,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Recovery Warning Alert if triggered */}
       {warnings.length > 0 && (
         <button
           type="button"
@@ -163,9 +153,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </button>
       )}
 
-      {/* Primary KPI Grid */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {/* Daily Task Ring */}
         <div className="col-span-2 flex items-center justify-between gap-4 rounded-3xl border border-[#222228] bg-[#121214] p-5 sm:col-span-1">
           <div>
             <div className="text-xs text-[#9EA3AE]">Today&apos;s Tasks</div>
@@ -191,22 +179,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </svg>
         </div>
 
-        {/* Overall Progress */}
         <div className="rounded-3xl border border-[#222228] bg-[#121214] p-5">
           <div className="text-xs text-[#9EA3AE]">Completed</div>
           <div className="mt-1.5 font-mono-num text-2xl font-bold text-[#F5F5F7]">
             {completedDays}<span className="text-base font-normal text-[#6E737D]">/75</span>
           </div>
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#1E1E24]">
-            <div
-              className="h-full rounded-full bg-[#20C997] transition-all duration-300"
-              style={{ width: `${overallPercent}%` }}
-            />
+            <div className="h-full rounded-full bg-[#20C997] transition-all duration-300" style={{ width: `${overallPercent}%` }} />
           </div>
           <div className="mt-1.5 font-mono-num text-xs text-[#9EA3AE]">{overallPercent}% overall</div>
         </div>
 
-        {/* Current Streak */}
         <div className="rounded-3xl border border-[#222228] bg-[#121214] p-5">
           <div className="flex items-center justify-between text-xs text-[#9EA3AE]">
             <span>Current Streak</span>
@@ -220,7 +203,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        {/* Next Milestone */}
         <div className="rounded-3xl border border-[#222228] bg-[#121214] p-5">
           <div className="flex items-center justify-between text-xs text-[#9EA3AE]">
             <span>Next Milestone</span>
@@ -233,7 +215,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Quick Daily Modules Jump Strip */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <button
           type="button"
@@ -295,14 +276,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </button>
       </section>
 
-      {/* 75-Day Execution Map */}
-      <ExecutionMap
-        state={state}
-        compact
-        onJumpToDay={() => onNavigateDailySubTab('checklist')}
-      />
+      <ExecutionMap state={state} compact onJumpToDay={() => onNavigateDailySubTab('checklist')} />
 
-      {/* Start Challenge Mode Modal */}
       {showStartPicker && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center"
@@ -310,12 +285,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           aria-modal="true"
         >
           <div className="animate-sheet-in w-full max-w-md rounded-3xl border border-[#232329] bg-[#121214] p-6 shadow-2xl">
-            <h3 className="font-display text-xl font-bold text-[#F5F5F7]">
-              Choose Your Challenge Mode
-            </h3>
-            <p className="mt-1.5 text-sm text-[#9EA3AE]">
-              You can adjust custom targets anytime in Profile.
-            </p>
+            <h3 className="font-display text-xl font-bold text-[#F5F5F7]">Choose Your Challenge Mode</h3>
+            <p className="mt-1.5 text-sm text-[#9EA3AE]">You can adjust custom targets anytime in Profile.</p>
             <div className="mt-5 space-y-3">
               <button
                 type="button"

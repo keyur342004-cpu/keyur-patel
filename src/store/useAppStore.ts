@@ -97,432 +97,269 @@ export function useAppStore() {
     [mutate]
   );
 
-  const setChallengeMode = useCallback(
-    (mode: ChallengeMode) => {
-      mutate((prev) => ({ ...prev, mode }));
-    },
-    [mutate]
-  );
+  const setChallengeMode = useCallback((mode: ChallengeMode) => {
+    mutate((prev) => ({ ...prev, mode }));
+  }, [mutate]);
 
-  const toggleTask = useCallback(
-    (dayNumber: number, taskId: string) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const existing = day.tasks[taskId];
-        const nextCompleted = !existing?.completed;
-        const updatedDay: DayLog = {
-          ...day,
-          tasks: {
-            ...day.tasks,
-            [taskId]: {
-              completed: nextCompleted,
-              completedAt: nextCompleted ? new Date().toISOString() : undefined,
-            },
-          },
-        };
-        return {
-          ...prev,
-          days: { ...prev.days, [dayNumber]: updatedDay },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const setProgressPhotoForDay = useCallback(
-    (dayNumber: number, photoId: string) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              progressPhotoId: photoId,
-              tasks: {
-                ...day.tasks,
-                core_photo: {
-                  completed: true,
-                  completedAt: new Date().toISOString(),
-                },
+  const toggleTask = useCallback((dayNumber: number, taskId: string) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const nextCompleted = !day.tasks[taskId]?.completed;
+      return {
+        ...prev,
+        days: {
+          ...prev.days,
+          [dayNumber]: {
+            ...day,
+            tasks: {
+              ...day.tasks,
+              [taskId]: {
+                completed: nextCompleted,
+                completedAt: nextCompleted ? new Date().toISOString() : undefined,
               },
             },
           },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addCustomTask = useCallback(
-    (title: string, description: string) => {
-      const task: CoreTask = {
-        id: generateId('custom'),
-        title: title.trim(),
-        description: description.trim(),
-        isCore: false,
-        requiredInOriginal: false,
-        requiredInModified: false,
-        category: 'custom',
+        },
       };
-      mutate((prev) => ({
-        ...prev,
-        customTasks: [...prev.customTasks, task],
-      }));
-    },
-    [mutate]
-  );
+    });
+  }, [mutate]);
 
-  const updateCustomTask = useCallback(
-    (id: string, title: string, description: string) => {
-      mutate((prev) => ({
+  const setProgressPhotoForDay = useCallback((dayNumber: number, photoId: string) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      return {
         ...prev,
-        customTasks: prev.customTasks.map((t) =>
-          t.id === id ? { ...t, title: title.trim(), description: description.trim() } : t
-        ),
-      }));
-    },
-    [mutate]
-  );
-
-  const deleteCustomTask = useCallback(
-    (id: string) => {
-      mutate((prev) => ({
-        ...prev,
-        customTasks: prev.customTasks.filter((t) => t.id !== id),
-      }));
-    },
-    [mutate]
-  );
-
-  const completeAndAdvanceDay = useCallback(
-    (dayNumber: number): { ok: boolean; message: string } => {
-      let result = { ok: false, message: 'Complete all required tasks before advancing.' };
-      setState((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const stats = getDayCompletionStats(prev, day);
-        if (!stats.allRequiredDone) {
-          result = {
-            ok: false,
-            message: `${stats.requiredCompletedCount}/${stats.requiredTotalCount} required tasks done. Finish all required rules to advance.`,
-          };
-          return prev;
-        }
-        const completedDay: DayLog = {
-          ...day,
-          status: 'completed',
-          completedAt: new Date().toISOString(),
-        };
-        const isFinal = dayNumber >= 75;
-        const nextDayNum = isFinal ? 75 : Math.min(75, Math.max(prev.currentDay, dayNumber + 1));
-        const baseDate = prev.startDateKey ?? getTodayDateKey();
-        const nextDays = {
+        days: {
           ...prev.days,
-          [dayNumber]: completedDay,
-        };
-        if (!isFinal && !nextDays[nextDayNum]) {
-          nextDays[nextDayNum] = createEmptyDayLog(nextDayNum, addDaysToDateKey(baseDate, nextDayNum - 1));
-        }
-        const next: ChallengeState = {
-          ...prev,
-          currentDay: nextDayNum,
-          isCompleted: isFinal,
-          days: nextDays,
-          lastUpdatedAt: new Date().toISOString(),
-        };
-        const streaks = recalculateStreaks(next);
+          [dayNumber]: {
+            ...day,
+            progressPhotoId: photoId,
+            tasks: {
+              ...day.tasks,
+              core_photo: { completed: true, completedAt: new Date().toISOString() },
+            },
+          },
+        },
+      };
+    });
+  }, [mutate]);
+
+  const addCustomTask = useCallback((title: string, description: string) => {
+    const task: CoreTask = {
+      id: generateId('custom'),
+      title: title.trim(),
+      description: description.trim(),
+      isCore: false,
+      requiredInOriginal: false,
+      requiredInModified: false,
+      category: 'custom',
+    };
+    mutate((prev) => ({ ...prev, customTasks: [...prev.customTasks, task] }));
+  }, [mutate]);
+
+  const updateCustomTask = useCallback((id: string, title: string, description: string) => {
+    mutate((prev) => ({
+      ...prev,
+      customTasks: prev.customTasks.map((t) =>
+        t.id === id ? { ...t, title: title.trim(), description: description.trim() } : t
+      ),
+    }));
+  }, [mutate]);
+
+  const deleteCustomTask = useCallback((id: string) => {
+    mutate((prev) => ({ ...prev, customTasks: prev.customTasks.filter((t) => t.id !== id) }));
+  }, [mutate]);
+
+  const completeAndAdvanceDay = useCallback((dayNumber: number): { ok: boolean; message: string } => {
+    let result = { ok: false, message: 'Complete all required tasks before advancing.' };
+    setState((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const stats = getDayCompletionStats(prev, day);
+      if (!stats.allRequiredDone) {
         result = {
-          ok: true,
-          message: isFinal ? 'All 75 days complete. Your transformation report is ready.' : `Day ${dayNumber} locked in. Day ${nextDayNum} unlocked.`,
+          ok: false,
+          message: `${stats.requiredCompletedCount}/${stats.requiredTotalCount} required tasks done. Finish all required rules to advance.`,
         };
-        return { ...next, currentStreak: streaks.currentStreak, longestStreak: streaks.longestStreak };
-      });
-      return result;
-    },
-    []
-  );
-
-  const markDayFailed = useCallback(
-    (dayNumber: number, note?: string) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: { ...day, status: 'failed', note },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addWater = useCallback(
-    (dayNumber: number, deltaMl: number) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const nextWater = Math.max(0, day.waterMl + deltaMl);
-        const reached = nextWater >= prev.targets.waterMl;
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              waterMl: nextWater,
-              tasks: reached
-                ? { ...day.tasks, core_water: { completed: true, completedAt: new Date().toISOString() } }
-                : day.tasks,
-            },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addMeal = useCallback(
-    (dayNumber: number, meal: Omit<MealEntry, 'id' | 'loggedAt'>) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const entry: MealEntry = {
-          ...meal,
-          id: generateId('meal'),
-          loggedAt: new Date().toISOString(),
-        };
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: { ...day, meals: [...day.meals, entry] },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const deleteMeal = useCallback(
-    (dayNumber: number, mealId: string) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: { ...day, meals: day.meals.filter((m) => m.id !== mealId) },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addReadingEntry = useCallback(
-    (dayNumber: number, entry: Omit<ReadingEntry, 'id' | 'loggedAt'>) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const full: ReadingEntry = {
-          ...entry,
-          id: generateId('read'),
-          loggedAt: new Date().toISOString(),
-        };
-        const totalPages = [...day.readingEntries, full].reduce((s, r) => s + r.pagesRead, 0);
-        const hitTarget = totalPages >= prev.targets.readingPages;
-        return {
-          ...prev,
-          activeBook: entry.bookName || prev.activeBook,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              readingEntries: [...day.readingEntries, full],
-              tasks: hitTarget
-                ? { ...day.tasks, core_reading: { completed: true, completedAt: new Date().toISOString() } }
-                : day.tasks,
-            },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addFocusSession = useCallback(
-    (dayNumber: number, label: string, durationMinutes: number) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        const session: FocusSession = {
-          id: generateId('focus'),
-          label: label.trim() || 'Deep work session',
-          durationMinutes,
-          completedAt: new Date().toISOString(),
-        };
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              focusSessions: [...day.focusSessions, session],
-              studyHours: Number((day.studyHours + durationMinutes / 60).toFixed(2)),
-              distractionFreeMinutes: day.distractionFreeMinutes + durationMinutes,
-            },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const updateJournal = useCallback(
-    (dayNumber: number, journal: Omit<JournalEntry, 'updatedAt'>) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              journal: { ...journal, updatedAt: new Date().toISOString() },
-            },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const updateRecovery = useCallback(
-    (dayNumber: number, recovery: Omit<RecoveryEntry, 'updatedAt'>) => {
-      mutate((prev) => {
-        const day = ensureDay(prev, dayNumber);
-        return {
-          ...prev,
-          days: {
-            ...prev.days,
-            [dayNumber]: {
-              ...day,
-              recovery: { ...recovery, updatedAt: new Date().toISOString() },
-            },
-          },
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const addBodyMeasurement = useCallback(
-    (entry: Omit<BodyMeasurement, 'id'>) => {
-      mutate((prev) => ({
+        return prev;
+      }
+      const completedDay: DayLog = { ...day, status: 'completed', completedAt: new Date().toISOString() };
+      const isFinal = dayNumber >= 75;
+      const nextDayNum = isFinal ? 75 : Math.min(75, Math.max(prev.currentDay, dayNumber + 1));
+      const baseDate = prev.startDateKey ?? getTodayDateKey();
+      const nextDays = { ...prev.days, [dayNumber]: completedDay };
+      if (!isFinal && !nextDays[nextDayNum]) {
+        nextDays[nextDayNum] = createEmptyDayLog(nextDayNum, addDaysToDateKey(baseDate, nextDayNum - 1));
+      }
+      const next: ChallengeState = {
         ...prev,
-        measurements: [
-          ...prev.measurements,
-          { ...entry, id: generateId('meas') },
-        ].sort((a, b) => a.dayNumber - b.dayNumber || a.dateKey.localeCompare(b.dateKey)),
-      }));
-    },
-    [mutate]
-  );
+        currentDay: nextDayNum,
+        isCompleted: isFinal,
+        days: nextDays,
+        lastUpdatedAt: new Date().toISOString(),
+      };
+      const streaks = recalculateStreaks(next);
+      result = {
+        ok: true,
+        message: isFinal ? 'All 75 days complete. Your transformation report is ready.' : `Day ${dayNumber} locked in. Day ${nextDayNum} unlocked.`,
+      };
+      return { ...next, currentStreak: streaks.currentStreak, longestStreak: streaks.longestStreak };
+    });
+    return result;
+  }, []);
 
-  const deleteBodyMeasurement = useCallback(
-    (id: string) => {
-      mutate((prev) => {
-        const target = prev.measurements.find((m) => m.id === id);
-        if (target?.photoId) {
-          void deletePhoto(target.photoId);
-        }
-        return {
-          ...prev,
-          measurements: prev.measurements.filter((m) => m.id !== id),
-        };
-      });
-    },
-    [mutate]
-  );
+  const markDayFailed = useCallback((dayNumber: number, note?: string) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      return { ...prev, days: { ...prev.days, [dayNumber]: { ...day, status: 'failed', note } } };
+    });
+  }, [mutate]);
 
-  const addGymWorkout = useCallback(
-    (entry: Omit<GymWorkoutEntry, 'id' | 'bestWeightKg' | 'bestVolume' | 'loggedAt'>) => {
-      const bestWeightKg = entry.sets.reduce((m, s) => Math.max(m, s.weightKg), 0);
-      const bestVolume = entry.sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
-      mutate((prev) => ({
+  const addWater = useCallback((dayNumber: number, deltaMl: number) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const nextWater = Math.max(0, day.waterMl + deltaMl);
+      const reached = nextWater >= prev.targets.waterMl;
+      return {
         ...prev,
-        gymLogs: [
-          {
-            ...entry,
-            id: generateId('gym'),
-            bestWeightKg,
-            bestVolume,
-            loggedAt: new Date().toISOString(),
+        days: {
+          ...prev.days,
+          [dayNumber]: {
+            ...day,
+            waterMl: nextWater,
+            tasks: reached
+              ? { ...day.tasks, core_water: { completed: true, completedAt: new Date().toISOString() } }
+              : day.tasks,
           },
-          ...prev.gymLogs,
-        ],
-      }));
-    },
-    [mutate]
-  );
+        },
+      };
+    });
+  }, [mutate]);
 
-  const deleteGymWorkout = useCallback(
-    (id: string) => {
-      mutate((prev) => ({
-        ...prev,
-        gymLogs: prev.gymLogs.filter((g) => g.id !== id),
-      }));
-    },
-    [mutate]
-  );
+  const addMeal = useCallback((dayNumber: number, meal: Omit<MealEntry, 'id' | 'loggedAt'>) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const entry: MealEntry = { ...meal, id: generateId('meal'), loggedAt: new Date().toISOString() };
+      return { ...prev, days: { ...prev.days, [dayNumber]: { ...day, meals: [...day.meals, entry] } } };
+    });
+  }, [mutate]);
 
-  const addRunningLog = useCallback(
-    (entry: Omit<RunningEntry, 'id' | 'paceMinPerKm' | 'loggedAt'>) => {
-      const paceMinPerKm = entry.distanceKm > 0 ? entry.durationMinutes / entry.distanceKm : 0;
-      mutate((prev) => ({
+  const deleteMeal = useCallback((dayNumber: number, mealId: string) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      return { ...prev, days: { ...prev.days, [dayNumber]: { ...day, meals: day.meals.filter((m) => m.id !== mealId) } } };
+    });
+  }, [mutate]);
+
+  const addReadingEntry = useCallback((dayNumber: number, entry: Omit<ReadingEntry, 'id' | 'loggedAt'>) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const full: ReadingEntry = { ...entry, id: generateId('read'), loggedAt: new Date().toISOString() };
+      const totalPages = [...day.readingEntries, full].reduce((s, r) => s + r.pagesRead, 0);
+      const hitTarget = totalPages >= prev.targets.readingPages;
+      return {
         ...prev,
-        runningLogs: [
-          {
-            ...entry,
-            id: generateId('run'),
-            paceMinPerKm,
-            loggedAt: new Date().toISOString(),
+        activeBook: entry.bookName || prev.activeBook,
+        days: {
+          ...prev.days,
+          [dayNumber]: {
+            ...day,
+            readingEntries: [...day.readingEntries, full],
+            tasks: hitTarget
+              ? { ...day.tasks, core_reading: { completed: true, completedAt: new Date().toISOString() } }
+              : day.tasks,
           },
-          ...prev.runningLogs,
-        ],
-      }));
-    },
-    [mutate]
-  );
+        },
+      };
+    });
+  }, [mutate]);
 
-  const deleteRunningLog = useCallback(
-    (id: string) => {
-      mutate((prev) => ({
+  const addFocusSession = useCallback((dayNumber: number, label: string, durationMinutes: number) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      const session: FocusSession = {
+        id: generateId('focus'),
+        label: label.trim() || 'Deep work session',
+        durationMinutes,
+        completedAt: new Date().toISOString(),
+      };
+      return {
         ...prev,
-        runningLogs: prev.runningLogs.filter((r) => r.id !== id),
-      }));
-    },
-    [mutate]
-  );
+        days: {
+          ...prev.days,
+          [dayNumber]: {
+            ...day,
+            focusSessions: [...day.focusSessions, session],
+            studyHours: Number((day.studyHours + durationMinutes / 60).toFixed(2)),
+            distractionFreeMinutes: day.distractionFreeMinutes + durationMinutes,
+          },
+        },
+      };
+    });
+  }, [mutate]);
 
-  const updateProfile = useCallback(
-    (profile: Partial<UserProfile>) => {
-      mutate((prev) => ({
-        ...prev,
-        profile: { ...prev.profile, ...profile },
-      }));
-    },
-    [mutate]
-  );
+  const updateJournal = useCallback((dayNumber: number, journal: Omit<JournalEntry, 'updatedAt'>) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      return { ...prev, days: { ...prev.days, [dayNumber]: { ...day, journal: { ...journal, updatedAt: new Date().toISOString() } } } };
+    });
+  }, [mutate]);
 
-  const updateTargets = useCallback(
-    (targets: Partial<UserTargets>) => {
-      mutate((prev) => ({
-        ...prev,
-        targets: { ...prev.targets, ...targets },
-      }));
-    },
-    [mutate]
-  );
+  const updateRecovery = useCallback((dayNumber: number, recovery: Omit<RecoveryEntry, 'updatedAt'>) => {
+    mutate((prev) => {
+      const day = ensureDay(prev, dayNumber);
+      return { ...prev, days: { ...prev.days, [dayNumber]: { ...day, recovery: { ...recovery, updatedAt: new Date().toISOString() } } } };
+    });
+  }, [mutate]);
+
+  const addBodyMeasurement = useCallback((entry: Omit<BodyMeasurement, 'id'>) => {
+    mutate((prev) => ({
+      ...prev,
+      measurements: [...prev.measurements, { ...entry, id: generateId('meas') }].sort(
+        (a, b) => a.dayNumber - b.dayNumber || a.dateKey.localeCompare(b.dateKey)
+      ),
+    }));
+  }, [mutate]);
+
+  const deleteBodyMeasurement = useCallback((id: string) => {
+    mutate((prev) => {
+      const target = prev.measurements.find((m) => m.id === id);
+      if (target?.photoId) void deletePhoto(target.photoId);
+      return { ...prev, measurements: prev.measurements.filter((m) => m.id !== id) };
+    });
+  }, [mutate]);
+
+  const addGymWorkout = useCallback((entry: Omit<GymWorkoutEntry, 'id' | 'bestWeightKg' | 'bestVolume' | 'loggedAt'>) => {
+    const bestWeightKg = entry.sets.reduce((m, s) => Math.max(m, s.weightKg), 0);
+    const bestVolume = entry.sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
+    mutate((prev) => ({
+      ...prev,
+      gymLogs: [{ ...entry, id: generateId('gym'), bestWeightKg, bestVolume, loggedAt: new Date().toISOString() }, ...prev.gymLogs],
+    }));
+  }, [mutate]);
+
+  const deleteGymWorkout = useCallback((id: string) => {
+    mutate((prev) => ({ ...prev, gymLogs: prev.gymLogs.filter((g) => g.id !== id) }));
+  }, [mutate]);
+
+  const addRunningLog = useCallback((entry: Omit<RunningEntry, 'id' | 'paceMinPerKm' | 'loggedAt'>) => {
+    const paceMinPerKm = entry.distanceKm > 0 ? entry.durationMinutes / entry.distanceKm : 0;
+    mutate((prev) => ({
+      ...prev,
+      runningLogs: [{ ...entry, id: generateId('run'), paceMinPerKm, loggedAt: new Date().toISOString() }, ...prev.runningLogs],
+    }));
+  }, [mutate]);
+
+  const deleteRunningLog = useCallback((id: string) => {
+    mutate((prev) => ({ ...prev, runningLogs: prev.runningLogs.filter((r) => r.id !== id) }));
+  }, [mutate]);
+
+  const updateProfile = useCallback((profile: Partial<UserProfile>) => {
+    mutate((prev) => ({ ...prev, profile: { ...prev.profile, ...profile } }));
+  }, [mutate]);
+
+  const updateTargets = useCallback((targets: Partial<UserTargets>) => {
+    mutate((prev) => ({ ...prev, targets: { ...prev.targets, ...targets } }));
+  }, [mutate]);
 
   const markBackupCreated = useCallback(() => {
     mutate((prev) => ({ ...prev, lastBackupAt: new Date().toISOString() }));
@@ -554,18 +391,15 @@ export function useAppStore() {
     }
   }, []);
 
-  const resetChallenge = useCallback(
-    async (wipeProfile = false) => {
-      await clearAllPhotos();
-      setState((prev) => ({
-        ...INITIAL_STATE,
-        profile: wipeProfile ? INITIAL_STATE.profile : { ...prev.profile, avatarPhotoId: undefined },
-        targets: wipeProfile ? INITIAL_STATE.targets : prev.targets,
-        lastUpdatedAt: new Date().toISOString(),
-      }));
-    },
-    []
-  );
+  const resetChallenge = useCallback(async (wipeProfile = false) => {
+    await clearAllPhotos();
+    setState((prev) => ({
+      ...INITIAL_STATE,
+      profile: wipeProfile ? INITIAL_STATE.profile : { ...prev.profile, avatarPhotoId: undefined },
+      targets: wipeProfile ? INITIAL_STATE.targets : prev.targets,
+      lastUpdatedAt: new Date().toISOString(),
+    }));
+  }, []);
 
   return {
     state,
@@ -598,5 +432,3 @@ export function useAppStore() {
     resetChallenge,
   };
 }
-
-export type AppStore = ReturnType<typeof useAppStore>;
